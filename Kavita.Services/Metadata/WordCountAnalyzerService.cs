@@ -11,6 +11,7 @@ using Kavita.API.Services.SignalR;
 using Kavita.Models.DTOs.SignalR;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
+using Kavita.Services.Extensions;
 using Kavita.Services.Reading;
 using Kavita.Services.Scanner;
 using Microsoft.Extensions.Logging;
@@ -163,7 +164,7 @@ public class WordCountAnalyzerService(
             doc.LoadHtml(await bookFile.ReadContentAsync());
 
             var textNodes = doc.DocumentNode.SelectNodes("//body//text()[not(parent::script)]");
-            var characterCount =  textNodes?.Sum(node => node.InnerText.Count(char.IsLetter)) ?? 0;
+            var characterCount =  textNodes?.Sum(node => node.InnerText.CountWordLetters()) ?? 0;
             return GetWordCount(characterCount);
         }
         catch (EpubContentException ex)

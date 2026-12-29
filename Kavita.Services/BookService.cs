@@ -1130,7 +1130,7 @@ public partial class BookService(
             // If it's a text node and not inside a script tag
             if (node.NodeType == HtmlNodeType.Text && node.ParentNode?.Name != "script")
             {
-                letterCount += node.InnerText.Count(char.IsLetter);
+                letterCount += node.InnerText.CountWordLetters();
             }
 
             // Traverse children
@@ -1273,7 +1273,7 @@ public partial class BookService(
 
             if (countingStarted && node.NodeType == HtmlNodeType.Text && node.ParentNode?.Name != "script")
             {
-                letterCount += node.InnerText.Count(char.IsLetter);
+                letterCount += node.InnerText.CountWordLetters();
             }
 
             foreach (var child in node.ChildNodes)
@@ -1313,7 +1313,7 @@ public partial class BookService(
 
             if (countingStarted && node.NodeType == HtmlNodeType.Text && node.ParentNode?.Name != "script")
             {
-                letterCount += node.InnerText.Count(char.IsLetter);
+                letterCount += node.InnerText.CountWordLetters();
             }
 
             foreach (var child in node.ChildNodes)
@@ -1328,7 +1328,7 @@ public partial class BookService(
     private static int CountLettersInBody(HtmlNode body)
     {
         var textNodes = body.SelectNodes("//text()[not(parent::script)]");
-        return textNodes?.Sum(node => node.InnerText.Count(char.IsLetter)) ?? 0;
+        return textNodes?.Sum(node => node.InnerText.CountWordLetters()) ?? 0;
     }
 
     public async Task<string> CopyImageToTempFromBook(int chapterId, BookmarkDto bookmarkDto, string cachedBookPath,
