@@ -77,4 +77,7 @@ public sealed record UserPreferencesDto
     /// <inheritdoc cref="AppUserPreferences.KoboSyncPreferences"/>
     [Required]
     public AppUserKoboSyncPreferences KoboSyncPreferences { get; set; } = new();
+
+    /// <inheritdoc cref="AppUserPreferences.ForkPreferences"/>
+    public AppUserForkPreferences? ForkPreferences { get; set; }
 }

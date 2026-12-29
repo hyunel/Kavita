@@ -17,6 +17,8 @@ import {
 import {EpubReaderSettingsService} from './epub-reader-settings.service';
 import {BreakpointService} from "./breakpoint.service";
 import {DrawerService} from "./drawer.service";
+import {SpeechDrawerComponent} from "../book-reader/_components/_drawers/speech-drawer/speech-drawer.component";
+import {SpeechPlayerService} from "../book-reader/_services/speech-player.service";
 
 /**
  * Responsible for opening the different readers and providing any context needed. Handles closing or keeping a stack of menus open.
@@ -97,6 +99,19 @@ export class EpubReaderMenuService {
       }
       callbackFn(res);
     });
+    ref.closed.subscribe(() => this.setDrawerClosed());
+    ref.dismissed.subscribe(() => this.setDrawerClosed());
+
+    this.isDrawerOpen.set(true);
+  }
+
+  openSpeechDrawer(chapterId: number, player: SpeechPlayerService) {
+    if (this.drawerService.hasOpenOffcanvas()) {
+      this.drawerService.dismiss();
+    }
+    const ref = this.drawerService.open(SpeechDrawerComponent, {position: 'end'});
+    ref.setInput('chapterId', chapterId);
+    ref.setInput('player', player);
     ref.closed.subscribe(() => this.setDrawerClosed());
     ref.dismissed.subscribe(() => this.setDrawerClosed());
 

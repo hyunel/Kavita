@@ -60,6 +60,10 @@ import {KavitaTitleStrategy} from "../../../_services/kavita-title.strategy";
 import {EntityTitleService} from "../../../_services/entity-title.service";
 import {CHAPTER_ID_DOESNT_EXIST, CHAPTER_ID_NOT_FETCHED, ReaderService} from "../../../_services/reader.service";
 import {ReaderProgressService} from '../../../_services/reader-progress.service';
+import {EpubPassage} from '../../../_models/speech/passage';
+import {EpubPlace, ReadAlongDirective} from '../../_directives/read-along.directive';
+import {SpeechPlayerService, Track} from '../../_services/speech-player.service';
+import {SpeechControlsComponent} from '../speech-controls/speech-controls.component';
 import {NavService} from "../../../_services/nav.service";
 import {Chapter} from "../../../_models/chapter";
 import {SeriesService} from "../../../_services/series.service";
@@ -141,8 +145,8 @@ const KEYBIND_TARGETS = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgTemplateOutlet, NgStyle, NgClass, NgbTooltip,
     BookLineOverlayComponent, TranslocoDirective, ColumnLayoutClassPipe,
-    WritingStyleClassPipe, ReadTimeLeftPipe, PercentPipe, NgxSliderModule],
-  providers: [EpubReaderSettingsService, LayoutMeasurementService, ReaderProgressService, ReadingProfileSessionService],
+    WritingStyleClassPipe, ReadTimeLeftPipe, PercentPipe, NgxSliderModule, ReadAlongDirective, SpeechControlsComponent],
+  providers: [EpubReaderSettingsService, LayoutMeasurementService, ReaderProgressService, ReadingProfileSessionService, SpeechPlayerService],
 })
 export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, AfterViewChecked {
 
@@ -177,6 +181,8 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   protected readonly breakpointService = inject(BreakpointService);
   private readonly entityTitleService = inject(EntityTitleService);
   private readonly injector = inject(Injector);
+  protected readonly speechPlayer = inject(SpeechPlayerService);
+  protected readonly openedAt = signal<EpubPlace | null>(null);
 
   libraryId!: number;
   seriesId!: number;
@@ -906,7 +912,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   }
 
   saveProgress() {
-    if (!this.incognitoMode()) {
+    if (!this.incognitoMode() && !this.speechPlayer.isPlaying()) {
       let tempPageNum = this.pageNum();
       if (this.pageNum() == this.maxPages() - 1) {
         tempPageNum = this.pageNum() + 1;
@@ -1025,6 +1031,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     this.prevChapterDisabled = false;
     this.nextChapterPrefetched = false;
     this.bookInfo.set(null);
+    this.speechPlayer.reset();
     this.cdRef.markForCheck();
 
     this.loadImageBookmarks();
@@ -1135,6 +1142,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
         this.readerService.enableWakeLock(this.reader().nativeElement);
       });
     } else {
+      this.openedAt.set({page: this.pageNum(), xPath: progress.bookScrollId ?? ''});
       // Check if user progress has part, if so load it so we scroll to it
       this.loadPage(progress.bookScrollId || undefined);
       this.readerService.enableWakeLock(this.reader().nativeElement);
@@ -2642,6 +2650,43 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
       this.setPageNum(res.pageNumber);
       this.loadPage(res.part);
     });
+  }
+
+  viewSpeechDrawer() {
+    this.epubMenuService.openSpeechDrawer(this.chapterId, this.speechPlayer);
+  }
+
+  toggleListening(readAlong: ReadAlongDirective) {
+    if (this.speechPlayer.isOpen()) {
+      this.speechPlayer.close();
+      return;
+    }
+
+    void this.speechPlayer.open<EpubPassage>({
+      chapterId: this.chapterId,
+      pages: this.maxPages(),
+      title: this.bookTitle(),
+      author: this.authorText(),
+      saveProgress: track => this.saveTrack(track),
+    }, this.pageNum(), readAlong);
+  }
+
+  private saveTrack({page, xPath}: Track<EpubPassage>) {
+    if (this.incognitoMode()) return;
+
+    this.readerProgressService.save({
+      libraryId: this.libraryId,
+      seriesId: this.seriesId,
+      volumeId: this.volumeId,
+      chapterId: this.chapterId,
+      page: page === this.maxPages() - 1 ? this.maxPages() : page,
+      bookScrollId: xPath,
+    });
+  }
+
+  showTrack(track: Track<EpubPassage>) {
+    this.setPageNum(track.page);
+    this.loadPage(track.xPath);
   }
 
   /**

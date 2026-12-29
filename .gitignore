@@ -502,6 +502,7 @@ UI/Web/dist/
 /Kavita.Server/config-bak/
 /Kavita.Server/config-bak/*.*
 /Kavita.Server/config-bak/**/
+/Kavita.Server/config/audio/
 /Kavita.Server/config/covers/
 /Kavita.Server/config/logs/
 /Kavita.Server/config/backups/

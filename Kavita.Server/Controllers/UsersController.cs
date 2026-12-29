@@ -169,6 +169,7 @@ public class UsersController(
         existingPreferences.SocialPreferences = preferencesDto.SocialPreferences;
 
         existingPreferences.OpdsPreferences = preferencesDto.OpdsPreferences;
+        existingPreferences.ForkPreferences = preferencesDto.ForkPreferences;
 
         #region Kobo Preferences
 

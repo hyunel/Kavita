@@ -1,0 +1,76 @@
+<ng-container *transloco="let t; prefix: 'speech-drawer'">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title">
+      {{t('title')}}
+    </h5>
+    <button type="button" class="btn-unstyled ms-auto" [attr.aria-label]="t('close')" (click)="close()">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+
+  <div class="offcanvas-body">
+    <div class="mb-3">
+      <label for="speech-model" class="form-label">{{t('model-label')}}</label>
+      <select #model class="form-select" id="speech-model" (change)="setGroup(player().voiceGroups()[model.selectedIndex])">
+        @for (option of player().voiceGroups(); track option) {
+          <option [selected]="option === group()">{{option.provider}} · {{option.model}}</option>
+        }
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-voice" class="form-label">{{t('voice-label')}}</label>
+      <select #voice class="form-select" id="speech-voice" (change)="player().setVoice(voice.value)">
+        @for (option of group()?.voices; track option.id) {
+          <option [value]="option.id" [selected]="option.id === player().voice()">{{option.name}}</option>
+        }
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-rate" class="form-label d-flex justify-content-between">
+        {{t('speed-label')}} <span>{{player().rate() | number: '1.0-2'}}×</span>
+      </label>
+      <input #rate type="range" class="form-range" id="speech-rate" min="0.5" max="3" step="0.05"
+             [value]="player().rate()" (input)="player().setRate(rate.valueAsNumber)">
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-sleep" class="form-label">{{t('sleep-label')}}</label>
+      <select #sleep class="form-select" id="speech-sleep" (change)="player().setSleepTimer(sleepTimers[sleep.selectedIndex])">
+        @for (timer of sleepTimers; track timer) {
+          <option [selected]="timer === player().sleepTimer()">
+            {{timer === null ? t('sleep-off') : timer === 'page' ? t('sleep-page') : t('sleep-minutes', {count: timer})}}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (accountService.hasAdminRole()) {
+      <div class="setting-section-break"></div>
+      <h6>{{t('book-title')}}</h6>
+      <p class="small">{{t('book-description')}}</p>
+
+      @if (book(); as book) {
+        <ngb-progressbar type="primary" height="5px" [value]="book.ready" [max]="book.total" [ariaLabel]="t('book-title')" />
+        <div class="d-flex justify-content-between small mt-1 mb-3">
+          <span>{{t('book-ready', {ready: book.ready, total: book.total})}}</span>
+          <span>{{book.bytes | bytes}}</span>
+        </div>
+
+        <div class="d-flex gap-2">
+          @if (book.isGenerating) {
+            <button type="button" class="btn btn-secondary flex-fill" (click)="stopBook(book)">{{t('stop')}}</button>
+          } @else if (book.ready < book.total) {
+            <button type="button" class="btn btn-primary flex-fill" (click)="startBook(book)">{{t('generate')}}</button>
+          }
+          @if (book.bytes > 0 && !book.isGenerating) {
+            <button type="button" class="btn btn-outline-danger flex-fill" (click)="deleteBook(book)">{{t('delete')}}</button>
+          }
+        </div>
+      } @else {
+        <app-loading [loading]="true" />
+      }
+    }
+  </div>
+</ng-container>

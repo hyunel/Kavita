@@ -1,0 +1,152 @@
+<ng-container *transloco="let t; prefix: 'speech-cache'">
+  <h4>{{t('title')}}</h4>
+
+  <p>{{t('description')}}</p>
+
+  @if (data(); as all) {
+    @let rows = this.rows();
+    <ng-template #bookCell let-item>
+      @if (item.book; as book) {
+        <a [routerLink]="['/library', book.libraryId, 'series', book.seriesId]">{{book.seriesName}}</a>
+        <div class="text-break small text-muted">{{book.fileName}}</div>
+      } @else {
+        <span class="text-muted">{{t('removed-book')}}</span>
+      }
+    </ng-template>
+
+    <ng-template #voiceCell let-item>
+      <span class="text-break">{{item.voice}}</span>
+      @if (!item.isUsed) {
+        <span class="badge bg-secondary ms-2">{{t('unused')}}</span>
+      }
+      <div class="text-break small text-muted">{{item.model}}</div>
+    </ng-template>
+
+    <ng-template #actions let-item>
+      @if (item.isGenerating) {
+        <button class="btn btn-sm btn-outline-secondary text-nowrap" type="button" (click)="stop(item)">
+          <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>{{t('stop')}}
+        </button>
+      } @else {
+        <button class="btn btn-sm btn-outline-secondary text-nowrap" type="button" (click)="delete([item])">{{t('delete')}}</button>
+      }
+    </ng-template>
+
+    @if (all.length === 0) {
+      <app-empty-state [titleKey]="'no-data'" [descriptionKey]="'no-data-description'" [i18nPrefix]="'speech-cache'">
+        <i icon class="fa-solid fa-headphones" aria-hidden="true"></i>
+      </app-empty-state>
+    } @else {
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <div class="filter">
+          <app-filter-field [(query)]="query" [label]="t('filter-label')" />
+        </div>
+
+        @if (unused().length > 0) {
+          <div class="form-check">
+            <input #unusedToggle type="checkbox" class="form-check-input" id="speech-cache-unused" [checked]="unusedOnly()"
+                   (change)="unusedOnly.set(unusedToggle.checked)">
+            <label class="form-check-label" for="speech-cache-unused">{{t('unused-only', {size: getBytes(unused()) | bytes})}}</label>
+          </div>
+        }
+      </div>
+
+      <div #list class="list-header d-flex justify-content-between align-items-center gap-3 mb-3">
+        <strong role="status">{{t('summary', {count: rows.length, size: getBytes(rows) | bytes})}}</strong>
+        <button class="btn btn-outline-danger flex-shrink-0" type="button" [disabled]="rows.length === 0" (click)="delete(rows)">
+          <i class="fa-solid fa-trash me-1" aria-hidden="true"></i>{{rows.length === all.length ? t('delete-all') : t('delete-shown')}}
+        </button>
+      </div>
+
+      @if (rows.length === 0) {
+        <app-empty-state [titleKey]="'no-matches'" [descriptionKey]="'no-matches-description'" [i18nPrefix]="'speech-cache'">
+          <i icon class="fa-solid fa-headphones" aria-hidden="true"></i>
+        </app-empty-state>
+      } @else {
+        <app-responsive-table [rows]="cards()" [trackByFn]="trackBy" [totalItems]="rows.length" [pageSize]="pageSize" [pageIndex]="page()"
+                              (pageChange)="showPage($event.pageIndex, list)">
+          <ng-template #tableTemplate>
+            <ngx-datatable
+              class="bootstrap"
+              [rows]="rows"
+              [columnMode]="'flex'"
+              rowHeight="auto"
+              [footerHeight]="50"
+              [limit]="pageSize"
+              [offset]="page()"
+              (page)="pickedPage.set($event.offset)"
+            >
+              <ngx-datatable-column prop="book.seriesName" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="3">
+                <ng-template ngx-datatable-header-template>{{t('book-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>
+                  <ng-container [ngTemplateOutlet]="bookCell" [ngTemplateOutletContext]="{$implicit: item}" />
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column prop="voice" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="2.5">
+                <ng-template ngx-datatable-header-template>{{t('voice-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>
+                  <ng-container [ngTemplateOutlet]="voiceCell" [ngTemplateOutletContext]="{$implicit: item}" />
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column prop="passages" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="1">
+                <ng-template ngx-datatable-header-template>{{t('passages-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>{{item.passages}}</ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column prop="bytes" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="1">
+                <ng-template ngx-datatable-header-template>{{t('size-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>{{item.bytes | bytes}}</ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column prop="lastAddedUtc" [sortable]="true" [draggable]="false" [resizeable]="false" [flexGrow]="2">
+                <ng-template ngx-datatable-header-template>{{t('last-added-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>{{item.lastAddedUtc | utcToLocalTime | defaultDate}}</ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column [sortable]="false" [draggable]="false" [resizeable]="false" [flexGrow]="1">
+                <ng-template ngx-datatable-header-template>{{t('actions-header')}}</ng-template>
+                <ng-template let-item="row" ngx-datatable-cell-template>
+                  <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item}" />
+                </ng-template>
+              </ngx-datatable-column>
+            </ngx-datatable>
+          </ng-template>
+
+          <ng-template #cardTemplate let-item>
+            <div class="card mb-3">
+              <div class="card-body">
+                <div class="d-flex align-items-start gap-2 mb-2">
+                  <div class="flex-fill">
+                    <ng-container [ngTemplateOutlet]="bookCell" [ngTemplateOutletContext]="{$implicit: item}" />
+                  </div>
+                  <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{$implicit: item}" />
+                </div>
+
+                <div class="mb-2">
+                  <ng-container [ngTemplateOutlet]="voiceCell" [ngTemplateOutletContext]="{$implicit: item}" />
+                </div>
+
+                <div class="row g-2">
+                  <div class="col-3">
+                    <div class="text-muted small">{{t('passages-header')}}</div>
+                    <div>{{item.passages}}</div>
+                  </div>
+                  <div class="col-3">
+                    <div class="text-muted small">{{t('size-header')}}</div>
+                    <div>{{item.bytes | bytes}}</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="text-muted small">{{t('last-added-header')}}</div>
+                    <div>{{item.lastAddedUtc | utcToLocalTime | defaultDate}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </app-responsive-table>
+      }
+    }
+  }
+</ng-container>

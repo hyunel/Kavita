@@ -2,6 +2,7 @@
 using System.ComponentModel;
 using Kavita.Models.Attributes;
 using Kavita.Models.DTOs.Settings;
+using Kavita.Models.DTOs.Speech;
 
 namespace Kavita.Models.Entities.Enums;
 
@@ -193,6 +194,12 @@ public enum ServerSettingKey
     [Description("OidcConfiguration")]
     [ExportScrub(ExportScrubKind.Json, typeof(OidcConfigDto))]
     OidcConfiguration = 40,
+    /// <summary>
+    /// The speech service books are read out with
+    /// </summary>
+    [ExportScrub(ExportScrubKind.Json, typeof(SpeechSettingsDto))]
+    [Description("Speech")]
+    Speech = 1000,
     /// <summary>
     /// The resolution to render PDFs as when delivering them as images.
     /// </summary>

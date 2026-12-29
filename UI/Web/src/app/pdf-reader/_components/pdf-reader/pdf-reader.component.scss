@@ -44,6 +44,30 @@
     background-color: #3B9E76;
 }
 
+.speech-bar {
+  position: fixed;
+  inset: auto 0 0;
+  height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+
+  .follow {
+    position: absolute;
+    left: 0.5rem;
+    background: none;
+    color: inherit;
+  }
+}
+
+::ng-deep .page > .read-along {
+  position: absolute;
+  background-color: color-mix(in srgb, var(--primary-color) 30%, transparent);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
 $pagination-color: transparent;
 $pagination-opacity: 0;
 

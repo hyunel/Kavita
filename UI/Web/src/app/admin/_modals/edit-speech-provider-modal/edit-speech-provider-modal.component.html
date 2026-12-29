@@ -1,0 +1,83 @@
+<ng-container *transloco="let t; prefix: 'edit-speech-provider-modal'">
+  <div class="modal-header">
+    <h4 class="modal-title">
+      @if (provider(); as provider) {
+        {{t('edit-title', {name: provider.name})}}
+      } @else {
+        {{t('add-title')}}
+      }
+    </h4>
+    <button type="button" class="btn-close" [attr.aria-label]="t('close')" (click)="close()"></button>
+  </div>
+
+  <div class="modal-body">
+    <div class="mb-3">
+      <label for="speech-provider-name" class="form-label">{{t('name-label')}}</label>
+      <input type="text" class="form-control" [formField]="formGroup.name" id="speech-provider-name" [appFormField]="formGroup.name"
+             aria-describedby="speech-provider-name-validations">
+      <app-validation-errors inputId="speech-provider-name" [control]="formGroup.name" />
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-url" class="form-label">{{t('base-url-label')}}</label>
+      <input type="url" class="form-control" [formField]="formGroup.baseUrl" id="speech-provider-url" placeholder="https://api.openai.com/v1"
+             [appFormField]="formGroup.baseUrl" aria-describedby="speech-provider-url-help speech-provider-url-validations">
+      <app-validation-errors inputId="speech-provider-url" [control]="formGroup.baseUrl" />
+      <div class="form-text" id="speech-provider-url-help">{{t('base-url-help')}}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-key" class="form-label">{{t('api-key-label')}}</label>
+      <input type="text" autocomplete="off" class="form-control" [formField]="formGroup.apiKey" id="speech-provider-key"
+             [appFormField]="formGroup.apiKey" aria-describedby="speech-provider-key-help">
+      <div class="form-text" id="speech-provider-key-help">{{t('api-key-help')}}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-models" class="form-label">{{t('models-label')}}</label>
+      @if (modelTypeahead(); as config) {
+        <app-typeahead [config]="config" (selectedData)="formGroup.models().value.set($event)">
+          <ng-template #badgeItem let-model>{{model}}</ng-template>
+          <ng-template #optionItem let-model>{{model}}</ng-template>
+        </app-typeahead>
+      }
+      <div class="form-text">{{t('models-help')}}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-voices" class="form-label">{{t('voices-label')}}</label>
+      <textarea rows="4" class="form-control" [formField]="formGroup.voices" id="speech-provider-voices" [appFormField]="formGroup.voices"
+                aria-describedby="speech-provider-voices-help speech-provider-voices-validations"></textarea>
+      <app-validation-errors inputId="speech-provider-voices" [control]="formGroup.voices" />
+      <div class="form-text" id="speech-provider-voices-help">{{t('voices-help')}}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-instructions" class="form-label">{{t('instructions-label')}}</label>
+      <textarea rows="2" class="form-control" [formField]="formGroup.instructions" id="speech-provider-instructions"
+                [appFormField]="formGroup.instructions" aria-describedby="speech-provider-instructions-help"></textarea>
+      <div class="form-text" id="speech-provider-instructions-help">{{t('instructions-help')}}</div>
+    </div>
+
+    <div class="mb-3">
+      <label for="speech-provider-concurrency" class="form-label">{{t('concurrency-label')}}</label>
+      <input type="number" inputmode="numeric" class="form-control" [formField]="formGroup.concurrency" id="speech-provider-concurrency"
+             [appFormField]="formGroup.concurrency" aria-describedby="speech-provider-concurrency-help speech-provider-concurrency-validations">
+      <app-validation-errors inputId="speech-provider-concurrency" [control]="formGroup.concurrency" />
+      <div class="form-text" id="speech-provider-concurrency-help">{{t('concurrency-help')}}</div>
+    </div>
+
+    <div>
+      <label for="speech-provider-timeout" class="form-label">{{t('timeout-label')}}</label>
+      <input type="number" inputmode="numeric" class="form-control" [formField]="formGroup.timeout" id="speech-provider-timeout"
+             [appFormField]="formGroup.timeout" aria-describedby="speech-provider-timeout-help speech-provider-timeout-validations">
+      <app-validation-errors inputId="speech-provider-timeout" [control]="formGroup.timeout" />
+      <div class="form-text" id="speech-provider-timeout-help">{{t('timeout-help')}}</div>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="close()">{{t('cancel')}}</button>
+    <button type="button" class="btn btn-primary" [disabled]="formGroup().invalid() || isSaving()" (click)="save()">{{t('save')}}</button>
+  </div>
+</ng-container>

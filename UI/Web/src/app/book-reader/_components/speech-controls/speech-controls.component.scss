@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  justify-content: center;
+}
+
+// Same look as the buttons of the reader, whose overrides do not reach in here
+.btn-icon {
+  width: 2.75rem;
+  padding-inline: 0;
+  border-color: transparent;
+  color: var(--br-actionbar-button-text-color);
+
+  &:hover, &:focus {
+    border-color: var(--br-actionbar-button-hover-border-color);
+  }
+
+  i {
+    color: inherit !important;
+  }
+}
+
+.rate {
+  // Its width would otherwise change with every digit
+  font-variant-numeric: tabular-nums;
+}

@@ -14,6 +14,7 @@ import {SettingsTabId} from "../../../sidenav/preference-nav/preference-nav.comp
 import {AccountService} from "../../../_services/account.service";
 import {WikiLink} from "../../../_models/wiki";
 import {ManageEmailSettingsComponent} from "../../../admin/manage-email-settings/manage-email-settings.component";
+import {ManageSpeechSettingsComponent} from "../../../admin/manage-speech-settings/manage-speech-settings.component";
 import {ManageLibraryComponent} from "../../../admin/manage-library/manage-library.component";
 import {ManageMediaSettingsComponent} from "../../../admin/manage-media-settings/manage-media-settings.component";
 import {ManageSettingsComponent} from "../../../admin/manage-settings/manage-settings.component";
@@ -80,6 +81,7 @@ import {
     TranslocoDirective,
     LicenseComponent,
     ManageEmailSettingsComponent,
+    ManageSpeechSettingsComponent,
     ManageLibraryComponent,
     ManageMediaSettingsComponent,
     ManageSettingsComponent,

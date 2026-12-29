@@ -18,6 +18,7 @@ using Kavita.Models.Constants;
 using Kavita.Models.DTOs.KavitaPlus.Scrobble;
 using Kavita.Models.DTOs.Kobo;
 using Kavita.Models.DTOs.Settings;
+using Kavita.Models.DTOs.Speech;
 using Kavita.Models.Entities;
 using Kavita.Models.Entities.Enums;
 using Kavita.Models.Entities.Kobo;
@@ -203,6 +204,7 @@ public static class Seed
                     Key = ServerSettingKey.CacheSize, Value = Configuration.DefaultCacheMemory + string.Empty
                 }, // Not used from DB, but DB is sync with appSettings.json
                 new() { Key = ServerSettingKey.OidcConfiguration, Value = JsonSerializer.Serialize(new OidcConfigDto())},
+                new() { Key = ServerSettingKey.Speech, Value = JsonSerializer.Serialize(new SpeechSettingsDto())},
 
                 new() {Key = ServerSettingKey.EmailHost, Value = string.Empty},
                 new() {Key = ServerSettingKey.EmailPort, Value = string.Empty},

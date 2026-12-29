@@ -31,6 +31,18 @@ export interface Preferences {
 
   opdsPreferences: OpdsPreferences;
   koboSyncPreferences: KoboSyncPreferences;
+  forkPreferences?: ForkPreferences | null;
+}
+
+/**
+ * What only this fork has. Null until the user changes one of them
+ */
+export interface ForkPreferences {
+  /**
+   * Null for the default. May be one that is no longer there
+   */
+  speechVoice: string | null;
+  speechRate: number;
 }
 
 export interface SocialPreferences {

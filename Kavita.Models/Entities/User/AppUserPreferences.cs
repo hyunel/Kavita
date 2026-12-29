@@ -237,6 +237,11 @@ public class AppUserPreferences
     /// <remarks>Saved as a JSON obj in the DB</remarks>
     public AppUserOpdsPreferences OpdsPreferences { get; set; } = new();
 
+    /// <summary>
+    /// Null until the user changes one of them
+    /// </summary>
+    public AppUserForkPreferences? ForkPreferences { get; set; }
+
 
 
     #endregion

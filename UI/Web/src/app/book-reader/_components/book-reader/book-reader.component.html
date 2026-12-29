@@ -39,10 +39,11 @@
             [ngClass]="{'immersive' : immersiveMode()}"
             (mousedown)="mouseDown($event)" >
 
-        <div #readingHtml class="book-content {{layoutMode() | columnLayoutClass}} {{writingStyle() | writingStyleClass}}"
+        <div #readingHtml #readAlong="appReadAlong" class="book-content {{layoutMode() | columnLayoutClass}} {{writingStyle() | writingStyleClass}}"
              [ngStyle]="{'max-height': columnHeight(), 'max-width': verticalBookContentWidth(), 'width': verticalBookContentWidth(), 'column-width': columnWidth(), 'padding-bottom': bookContentPaddingBottom()}"
              [ngClass]="{'immersive': immersiveMode() && actionBarVisible, 'debug': debugMode()}"
-             [innerHtml]="page()" (click)="toggleMenu($event)" (mousedown)="mouseDown($event)" (wheel)="onWheel($event)"></div>
+             [appReadAlong]="isLoading() ? null : pageNum()" [openedAt]="openedAt()" (turnPage)="showTrack($event)"
+             [innerHtml]="page()" (click)="$event.ctrlKey || $event.metaKey ? readAlong.jumpTo($event) : toggleMenu($event)" (mousedown)="mouseDown($event)" (wheel)="onWheel($event)"></div>
 
           @if (shouldShowBottomActionBar()) {
             <div class="bottom-bar" (click)="$event.stopPropagation();">
@@ -117,6 +118,16 @@
                 <i class="fa-regular fa-rectangle-list" aria-hidden="true"></i>
                 <span class="visually-hidden">{{t('toc-alt')}}</span>
               </button>
+              @if (speechPlayer.voices().length > 0) {
+                <ng-container *transloco="let t; prefix: 'speech-controls'">
+                  <button class="btn btn-secondary btn-icon me-1" [class.active]="speechPlayer.isOpen()"
+                          #tooltip="ngbTooltip" [ngbTooltip]="speechPlayer.isOpen() ? t('close') : t('open')"
+                          (click)="tooltip.close(); toggleListening(readAlong)">
+                    <i class="fa-solid fa-headphones" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{speechPlayer.isOpen() ? t('close') : t('open')}}</span>
+                  </button>
+                </ng-container>
+              }
               <button class="btn btn-secondary btn-icon me-1" [ngbTooltip]="t('close-reader-alt')" (click)="exitReader()">
                 <i class="fa fa-times-circle" aria-hidden="true"></i>
                 <span class="visually-hidden">{{t('close-reader-alt')}}</span>
@@ -143,9 +154,19 @@
               <i class="fa fa-reply" aria-hidden="true"></i>
             </button>
           }
+          @if (speechPlayer.isOpen() && !readAlong.isFollowing()) {
+            <button *transloco="let t; prefix: 'speech-controls'" class="btn btn-outline-secondary btn-icon ms-1"
+                    (click)="readAlong.follow()" [title]="t('follow')">
+              <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+              <span class="visually-hidden">{{t('follow')}}</span>
+            </button>
+          }
         </div>
 
 
+        @if (speechPlayer.isOpen()) {
+          <app-speech-controls (openSettings)="viewSpeechDrawer()" />
+        } @else {
         <div class="d-flex mt-2 justify-content-center">
           @if(!isLoading()) {
             <span class="me-1">
@@ -172,6 +193,7 @@
           }
 
         </div>
+        }
 
         <div class="d-flex justify-content-end">
           <button class="btn btn-outline-secondary btn-icon me-sm-5"

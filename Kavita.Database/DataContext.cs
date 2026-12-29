@@ -365,6 +365,9 @@ public sealed class DataContext : IdentityDbContext<AppUser, AppRole, int,
             .HasColumnType("TEXT")
             .HasDefaultValue(new AppUserOpdsPreferences());
 
+        builder.Entity<AppUserPreferences>()
+            .OwnsOne(a => a.ForkPreferences, fork => fork.ToTable(nameof(AppUserForkPreferences)));
+
         builder.Entity<AppUser>()
             .Property(u => u.ScrobbleProviders)
             .HasJsonConversion(new Dictionary<ScrobbleProvider, AppUserScrobbleProvider>())

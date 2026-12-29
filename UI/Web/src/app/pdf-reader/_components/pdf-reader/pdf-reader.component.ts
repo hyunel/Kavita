@@ -59,6 +59,11 @@ import {ReaderProgressService} from '../../../_services/reader-progress.service'
 import {PrefetchChapterInfo} from "../../../_models/readers/prefetch-chapterinfo";
 import {ChapterCapComponent} from "../../../shared/_components/chapter-cap/chapter-cap.component";
 import {ChapterCapInfo} from "../../../_models/readers/chapter-cap-info";
+import {PdfPassage} from '../../../_models/speech/passage';
+import {EpubReaderMenuService} from '../../../_services/epub-reader-menu.service';
+import {SpeechControlsComponent} from '../../../book-reader/_components/speech-controls/speech-controls.component';
+import {SpeechPlayerService, Track} from '../../../book-reader/_services/speech-player.service';
+import {PdfReadAlongDirective} from '../../_directives/pdf-read-along.directive';
 
 const KEYBIND_TARGETS = [
   {keyBindTarget: KeyBindTarget.PageLeft, description: 'prev-page'},
@@ -100,8 +105,8 @@ const READER_THEME_VARS = ['--reader-bg-color', '--reader-text-color', '--reader
   styleUrls: ['./pdf-reader.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgStyle, NgxExtendedPdfViewerModule, NgbTooltip, TranslocoDirective,
-    PdfScrollModeTypePipe, PdfSpreadTypePipe, ChapterCapComponent],
-  providers: [ReaderProgressService, ReadingProfileSessionService],
+    PdfScrollModeTypePipe, PdfSpreadTypePipe, ChapterCapComponent, PdfReadAlongDirective, SpeechControlsComponent],
+  providers: [ReaderProgressService, ReadingProfileSessionService, SpeechPlayerService],
 })
 export class PdfReaderComponent implements OnInit, OnDestroy {
 
@@ -125,6 +130,8 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
   private readonly pdfViewerService = inject(NgxExtendedPdfViewerService);
   private readonly pdfNotificationService = inject(PDFNotificationService);
   protected readonly breakpointService = inject(BreakpointService);
+  private readonly epubMenuService = inject(EpubReaderMenuService);
+  protected readonly speechPlayer = inject(SpeechPlayerService);
 
 
   readonly container = viewChild.required<ElementRef>('container');
@@ -432,6 +439,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
   }
 
   init(firstLoad: boolean, direction: 'Next' | 'Prev' | 'None' = 'None') {
+    this.speechPlayer.reset();
     this.nextChapterId = CHAPTER_ID_NOT_FETCHED;
     this.prevChapterId = CHAPTER_ID_NOT_FETCHED;
     this.nextChapterDisabled.set(false);
@@ -599,7 +607,7 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
   }
 
   saveProgress() {
-    if (this.incognitoMode() || !this.bookInfo) return;
+    if (this.incognitoMode() || !this.bookInfo || this.speechPlayer.isPlaying()) return;
 
     this.readerProgressService.save({
       libraryId: this.libraryId,
@@ -921,6 +929,36 @@ export class PdfReaderComponent implements OnInit, OnDestroy {
     if (this.getPdfViewer()?.nextPage()) return;
 
     this.scrollViewerOneScreen(1);
+  }
+
+  protected viewSpeechDrawer() {
+    this.epubMenuService.openSpeechDrawer(this.chapterId(), this.speechPlayer);
+  }
+
+  protected toggleListening(readAlong: PdfReadAlongDirective) {
+    if (this.speechPlayer.isOpen()) {
+      this.speechPlayer.close();
+      return;
+    }
+
+    void this.speechPlayer.open<PdfPassage>({
+      chapterId: this.chapterId(),
+      pages: this.maxPages(),
+      title: this.bookTitle(),
+      saveProgress: track => this.saveTrack(track),
+    }, this.currentPage() - 1, readAlong);
+  }
+
+  private saveTrack({page}: Track<PdfPassage>) {
+    if (this.incognitoMode()) return;
+
+    this.readerProgressService.save({
+      libraryId: this.libraryId,
+      seriesId: this.seriesId,
+      volumeId: this.volumeId,
+      chapterId: this.chapterId(),
+      page: page + 1,
+    });
   }
 
   private getPdfViewer() {

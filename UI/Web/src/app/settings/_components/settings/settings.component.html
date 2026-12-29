@@ -63,6 +63,16 @@
             }
           }
 
+          @case (SettingsTabId.Speech) {
+            @if (accountService.hasAdminRole()) {
+              @defer {
+                <div class="scale col-md-12 mb-4">
+                  <app-manage-speech-settings />
+                </div>
+              }
+            }
+          }
+
           @case (SettingsTabId.Media) {
             @if (accountService.hasAdminRole()) {
               @defer {

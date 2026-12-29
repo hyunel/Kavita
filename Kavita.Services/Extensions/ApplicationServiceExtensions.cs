@@ -1,6 +1,7 @@
 using System;
 using System.IO.Abstractions;
 using System.Net;
+using System.Threading;
 using System.Net.Http;
 using System;
 using Kavita.API.Services;
@@ -25,6 +26,7 @@ using Kavita.Services.Reading;
 using Kavita.Services.ReadingLists;
 using Kavita.Services.Scanner;
 using Kavita.Services.SignalR;
+using Kavita.Services.Speech;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -128,6 +130,10 @@ public static class ApplicationServiceExtensions
         services.AddScoped<IReadingHistoryService, ReadingHistoryService>();
         services.AddScoped<IClientDeviceService, ClientDeviceService>();
         services.AddScoped<IDeviceTrackingService, DeviceTrackingService>();
+
+        services.AddScoped<ISpeechService, SpeechService>();
+        services.AddSingleton<SpeechCache>();
+        services.AddHttpClient<SpeechClient>(builder => builder.Timeout = Timeout.InfiniteTimeSpan);
 
         services.AddScoped<IKoboSyncService, KoboSyncService>();
         services.AddScoped<IKoboOptimizationService, KoboOptimizationService>();

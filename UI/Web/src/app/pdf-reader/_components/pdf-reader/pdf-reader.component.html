@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; prefix: 'pdf-reader'">
   @let user = accountService.currentUser();
   @if (user) {
-    <div class="{{theme()}}" #container>
+    <div class="{{theme()}}" #container appPdfReadAlong #readAlong="appPdfReadAlong" (turnPage)="goToPage($event + 1)" (click)="($event.ctrlKey || $event.metaKey) && readAlong.jumpTo($event)">
 
       @if (isLoading() && !disableLoadingIndicator()) {
         <div class="loading-message-container">
@@ -18,7 +18,7 @@
       <ngx-extended-pdf-viewer #pdfViewer
         [src]="pdfSrc()"
         [authorization]="user.token ? 'Bearer ' + user.token : ''"
-        height="100vh"
+        [height]="speechPlayer.isOpen() ? 'calc(100vh - 2.25rem)' : '100vh'"
         [page]="targetPage()"
         [textLayer]="true"
         [showHandToolButton]="true"
@@ -56,6 +56,18 @@
                        [horizontal]="isHorizontal" [scrollContainer]="viewerContainer()"
                        [backgroundColor]="backgroundColor()" [textColor]="fontColor()"
                        (activated)="loadNextChapter()" />
+
+      @if (speechPlayer.isOpen()) {
+        <div class="speech-bar" [ngStyle]="{'background-color': backgroundColor(), 'color': fontColor()}">
+          @if (!readAlong.isFollowing()) {
+            <button *transloco="let t; prefix: 'speech-controls'" type="button" class="btn-icon follow" (click)="readAlong.follow()" [title]="t('follow')">
+              <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+              <span class="visually-hidden">{{t('follow')}}</span>
+            </button>
+          }
+          <app-speech-controls (openSettings)="viewSpeechDrawer()" />
+        </div>
+      }
 
       @if (scrollMode() === ScrollModeType.page && !isLoading()) {
         @if (!isSearchOpen()) {
@@ -111,6 +123,16 @@
                 <i class="toolbar-icon fa fa-glasses" [ngStyle]="{color: fontColor()}" aria-hidden="true"></i>
                 <span class="visually-hidden">{{t('incognito-mode')}}</span>
               </button>
+            }
+
+            @if (speechPlayer.voices().length > 0) {
+              <ng-container *transloco="let t; prefix: 'speech-controls'">
+                <button type="button" class="btn-icon mt-0 mb-0 pt-1 pb-0 toolbarButton" #tooltip="ngbTooltip"
+                        [ngbTooltip]="speechPlayer.isOpen() ? t('close') : t('open')" (click)="tooltip.close(); toggleListening(readAlong)">
+                  <i class="toolbar-icon fa-solid fa-headphones" [ngStyle]="{color: speechPlayer.isOpen() ? 'var(--primary-color)' : fontColor()}" aria-hidden="true"></i>
+                  <span class="visually-hidden">{{speechPlayer.isOpen() ? t('close') : t('open')}}</span>
+                </button>
+              </ng-container>
             }
 
             <button class="btn-icon col-2 col-xs-1 mt-0 mb-0 pt-1 pb-0 toolbarButton" (click)="exitReader()" [ngbTooltip]="t('close-reader-alt')">

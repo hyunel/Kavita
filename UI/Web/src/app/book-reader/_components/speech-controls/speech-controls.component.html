@@ -1,0 +1,29 @@
+<ng-container *transloco="let t; prefix: 'speech-controls'">
+  <button type="button" class="btn btn-icon rate" [title]="t('speed')" (click)="changeRate()">
+    <span class="visually-hidden">{{t('speed')}}</span>
+    {{player.rate() | number: '1.0-2'}}×
+  </button>
+  <button type="button" class="btn btn-icon" [title]="t('previous')" (click)="player.skip(-1)">
+    <i class="fa-solid fa-backward-step" aria-hidden="true"></i>
+    <span class="visually-hidden">{{t('previous')}}</span>
+  </button>
+  @let isPaused = player.state() === 'paused';
+  <button type="button" class="btn btn-icon" [title]="isPaused ? t('play') : t('pause')" (click)="player.toggle()">
+    @if (isLoading()) {
+      <span class="spinner-border spinner-border-sm" role="status">
+        <span class="visually-hidden">{{t('loading')}}</span>
+      </span>
+    } @else {
+      <i class="fa-solid" [class.fa-play]="isPaused" [class.fa-pause]="!isPaused" aria-hidden="true"></i>
+      <span class="visually-hidden">{{isPaused ? t('play') : t('pause')}}</span>
+    }
+  </button>
+  <button type="button" class="btn btn-icon" [title]="t('next')" (click)="player.skip(1)">
+    <i class="fa-solid fa-forward-step" aria-hidden="true"></i>
+    <span class="visually-hidden">{{t('next')}}</span>
+  </button>
+  <button type="button" class="btn btn-icon" [title]="t('settings')" (click)="openSettings.emit()">
+    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+    <span class="visually-hidden">{{t('settings')}}</span>
+  </button>
+</ng-container>

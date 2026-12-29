@@ -398,6 +398,9 @@ $pagination-opacity: 0;
   background-color: rgba(65, 225, 100, 0.5) !important;
   animation: fadein .5s both;
 }
+::ng-deep ::highlight(read-along) {
+  background-color: color-mix(in srgb, var(--primary-color) 30%, transparent);
+}
 .highlight-2 {
   background-color: rgba(65, 105, 225, 0.5) !important;
   animation: fadein .5s both;
@@ -434,6 +437,10 @@ $pagination-opacity: 0;
   i {
     background-color: unset;
     color: var(--br-actionbar-button-text-color) !important;
+  }
+
+  &.active i {
+    color: var(--primary-color) !important;
   }
 
   &:active {
