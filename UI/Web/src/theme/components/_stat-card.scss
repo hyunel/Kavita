@@ -24,13 +24,13 @@
 }
 
 @media (max-width: 768px) {
-  .stats-subtitle {
+  .stats-card .stats-subtitle {
     font-size: 1.25rem;
   }
 }
 
 @media (max-width: 576px) {
-  .stats-subtitle {
+  .stats-card .stats-subtitle {
     font-size: 1rem;
   }
 }

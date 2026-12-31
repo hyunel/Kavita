@@ -52,6 +52,7 @@
 
 .day-label {
   width: 1.75rem;
+  white-space: nowrap;
   font-size: var(--activity-graph-font-size);
   color: var(--activity-graph-text-color);
   position: relative;

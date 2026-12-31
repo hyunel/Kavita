@@ -5,7 +5,7 @@
     @if (dataResource.hasValue()) {
       @let data = dataResource.value();
 
-      <div class="col-auto mb-2">
+      <div class="col-3 col-lg-auto mb-2">
         <app-icon-and-title [label]="t('books-read-label')" [clickable]="false"
                             fontClasses="fa-solid fa-book"
                             [title]="t('books-read-tooltip', {count: data?.booksRead | number})">
@@ -14,7 +14,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2">
+      <div class="col-3 col-lg-auto mb-2">
         <app-icon-and-title [label]="t('comics-read-label')" [clickable]="false"
                             fontClasses="fa-solid fa-book-open"
                             [title]="t('comics-read-tooltip', {count: data?.comicsRead | number})">
@@ -23,7 +23,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2 clickable">
+      <div class="col-3 col-lg-auto mb-2 clickable">
         <app-icon-and-title [label]="t('pages-read-label')" [clickable]="false"
                             fontClasses="fa-solid fa-file"
                             (clicked)="openPageByYearList()"
@@ -33,7 +33,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2 clickable">
+      <div class="col-3 col-lg-auto mb-2 clickable">
         <app-icon-and-title [label]="t('words-read-label')" [clickable]="false"
                             fontClasses="fa-solid fa-file-lines"
                             (clicked)="openWordByYearList()"
@@ -43,7 +43,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2">
+      <div class="col-3 col-lg-auto mb-2">
         <app-icon-and-title [label]="t('authors-read-label')" [clickable]="false"
                             fontClasses="fa-solid fa-users"
                             [title]="t('authors-read-tooltip', {count: data?.authorsRead | number})">
@@ -52,7 +52,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2">
+      <div class="col-3 col-lg-auto mb-2">
         <app-icon-and-title [label]="t('reviews-label')" [clickable]="false"
                             fontClasses="fa-solid fa-file-pen"
                             [title]="t('reviews-tooltip', {count: data?.reviews | number})">
@@ -61,7 +61,7 @@
       </div>
       <div class="vr d-none d-lg-block m-2"></div>
 
-      <div class="col-auto mb-2">
+      <div class="col-3 col-lg-auto mb-2">
         <app-icon-and-title [label]="t('ratings-label')" [clickable]="false"
                             fontClasses="fa-solid fa-star"
                             [title]="t('ratings-tooltip', {count: data?.ratings | number})">

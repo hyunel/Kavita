@@ -29,7 +29,7 @@
       </div>
     </div>
 
-    <div class="row mt-4">
+    <div class="row row-gap-4 mt-4">
       <div class="col-md-6">
         <app-reading-pace [userId]="userId()" [year]="year()" [userName]="username()"  [filter]="filterValue" [type]="ReadingPaceType.Books" />
       </div>
@@ -40,7 +40,7 @@
 
     <!--TODO: In the component, use defer to avoid extra loading on the initial page-->
 
-    <div class="row mt-4">
+    <div class="row row-gap-4 mt-4">
       <div class="col-md-6">
         <app-string-breakdown [userId]="userId()" [userName]="username()" [breakDown]="genreBreakdown" translationKey="genre-breakdown" />
       </div>
@@ -49,7 +49,7 @@
       </div>
     </div>
 
-    <div class="row mt-4">
+    <div class="row row-gap-4 mt-4">
       <div class="col-md-6">
         <app-bucket-spread-chart [userId]="userId()" [userName]="username()" [bucketSpreadResource]="pageSpreadResource" translationKey="page-spread" />
       </div>

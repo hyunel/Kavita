@@ -32,7 +32,7 @@
                          style="width: 5rem; height: auto;"/>
             </div>
 
-            <div class="col">
+            <div class="col-12 col-sm">
               <div class="d-flex align-items-start gap-2 mb-1">
                 <div class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
                   <a [routerLink]="['/library', entry.libraryId, 'series', entry.seriesId]"
@@ -113,7 +113,7 @@
 </ng-template>
 
 <ng-template #readStats let-entry let-label="label" let-showInfo="showInfo">
-  <div class="d-flex align-items-center gap-3 small text-muted me-2 flex-grow-1 overflow-hidden" *transloco="let t; prefix: 'profile-activity'">
+  <div class="d-flex align-items-center gap-3 row-gap-1 small text-muted me-2 flex-grow-1 overflow-hidden" [class.flex-wrap]="showInfo" *transloco="let t; prefix: 'profile-activity'">
 
     @if (label) {
       <span class="text-truncate flex-shrink-1 ms-5"
