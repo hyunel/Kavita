@@ -1,6 +1,5 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, effect, inject, signal} from '@angular/core';
 import {NavigationEnd, Router} from '@angular/router';
-import {NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
 import {distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {UtilityService} from '../../../shared/_services/utility.service';
 import {Library, LibraryType} from '../../../_models/library/library';
@@ -18,7 +17,6 @@ import {matchesQuery} from "../../../_helpers/filtered";
 import {CardActionablesComponent} from "../../../_single-module/card-actionables/card-actionables.component";
 import {SideNavStream} from "../../../_models/sidenav/sidenav-stream";
 import {SideNavStreamType} from "../../../_models/sidenav/sidenav-stream-type.enum";
-import {WikiLink} from "../../../_models/wiki";
 import {SettingsTabId} from "../../preference-nav/preference-nav.component";
 import {LicenseService} from "../../../_services/license.service";
 import {CdkDrag, CdkDragDrop, CdkDropList} from "@angular/cdk/drag-drop";
@@ -35,7 +33,7 @@ import {ImageService} from "../../../_services/image.service";
 
 @Component({
   selector: 'app-side-nav',
-  imports: [SideNavItemComponent, CardActionablesComponent, FilterPipe, TranslocoDirective, NgbTooltip,
+  imports: [SideNavItemComponent, CardActionablesComponent, FilterPipe, TranslocoDirective,
     AsyncPipe, CdkDropList, CdkDrag, FilterFieldComponent],
   templateUrl: './side-nav.component.html',
   styleUrls: ['./side-nav.component.scss'],
@@ -239,7 +237,6 @@ export class SideNavComponent {
     });
   }
 
-  protected readonly WikiLink = WikiLink;
   protected readonly ItemLimit = 13;
   protected readonly SideNavStreamType = SideNavStreamType;
   protected readonly SettingsTabId = SettingsTabId;

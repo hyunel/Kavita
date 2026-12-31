@@ -695,17 +695,6 @@ export class ActionFactoryService {
         ],
       },
       {
-        action: Action.Match,
-        title: 'match',
-        description: 'match-tooltip',
-
-        callback: this.dummyCallback,
-        shouldRender: this.dummyShouldRender,
-
-        requiredRoles: [Role.Admin],
-        children: [],
-      },
-      {
         action: Action.Download,
         title: 'download',
         description: 'download-tooltip',

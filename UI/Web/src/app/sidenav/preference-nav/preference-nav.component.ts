@@ -302,7 +302,6 @@ export class PreferenceNavComponent implements AfterViewInit {
       {
         title: SettingSectionId.KavitaPlusSection,
         children: [
-          new SideNavItem(SettingsTabId.KavitaPlusLicense, [Role.Admin]),
           SideNavItem.kPlusOnly(SettingsTabId.Connections),
           SideNavItem.kPlusOnly(SettingsTabId.ManageUserTokens, [Role.Admin]),
           SideNavItem.kPlusOnly(SettingsTabId.Metadata, [Role.Admin]),

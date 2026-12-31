@@ -63,6 +63,7 @@ import {UtilityService} from "../../../shared/_services/utility.service";
 import {UploadService} from "../../../_services/upload.service";
 import {ConfirmService} from "../../../shared/confirm.service";
 import {LibraryService} from "../../../_services/library.service";
+import {LicenseService} from "../../../_services/license.service";
 import {allLibraryTypes, Library, LibraryType} from "../../../_models/library/library";
 import {
   DirectoryPickerModalComponent,
@@ -158,6 +159,7 @@ export class LibrarySettingsModalComponent implements OnInit {
   private readonly modalService = inject(ModalService);
   private readonly confirmService = inject(ConfirmService);
   private readonly libraryService = inject(LibraryService);
+  protected readonly licenseService = inject(LicenseService);
   private readonly toastr = inject(ToastrService);
   private readonly cdRef = inject(ChangeDetectorRef);
   private readonly actionFactoryService = inject(ActionFactoryService);

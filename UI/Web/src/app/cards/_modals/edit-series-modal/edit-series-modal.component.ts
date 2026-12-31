@@ -53,6 +53,7 @@ import {MetadataProviderTitlePipe} from "../../../_pipes/metadata-provider-title
 import {SeriesService} from "../../../_services/series.service";
 import {ImageService} from "../../../_services/image.service";
 import {LibraryService} from "../../../_services/library.service";
+import {LicenseService} from "../../../_services/license.service";
 import {UploadService} from "../../../_services/upload.service";
 import {MetadataService} from "../../../_services/metadata.service";
 import {allPeopleRoles, Person, PersonRole} from "../../../_models/metadata/person";
@@ -146,6 +147,7 @@ export class EditSeriesModalComponent implements OnInit {
   private readonly seriesService = inject(SeriesService);
   protected readonly imageService = inject(ImageService);
   private readonly libraryService = inject(LibraryService);
+  protected readonly licenseService = inject(LicenseService);
   private readonly uploadService = inject(UploadService);
   private readonly metadataService = inject(MetadataService);
   protected readonly accountService = inject(AccountService);

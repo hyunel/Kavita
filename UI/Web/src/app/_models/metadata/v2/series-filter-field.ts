@@ -51,7 +51,8 @@ const enumArray = Object.keys(SeriesFilterField)
 enumArray.sort((a, b) => a.value.localeCompare(b.value));
 
 export const allSeriesFilterFields = enumArray
-    .map(key => parseInt(key.key, 10))as SeriesFilterField[];
+    .map(key => parseInt(key.key, 10))
+    .filter(field => field !== SeriesFilterField.AverageRating) as SeriesFilterField[];
 
 export const allSeriesPeopleFields = [
   SeriesFilterField.Characters,

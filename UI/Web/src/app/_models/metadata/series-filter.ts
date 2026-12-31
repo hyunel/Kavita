@@ -29,7 +29,7 @@ export enum SeriesSortField {
   UnreadChapterCount = 11,
 }
 
-export const allSeriesSortFields = allEnums(SeriesSortField);
+export const allSeriesSortFields = allEnums(SeriesSortField).filter(field => field !== SeriesSortField.AverageRating);
 
 export const mangaFormatFilters = [
     {
