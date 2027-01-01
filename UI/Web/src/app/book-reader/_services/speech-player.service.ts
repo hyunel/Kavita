@@ -426,7 +426,8 @@ export class SpeechPlayerService implements OnDestroy {
 
     const {currentTime, duration} = this.audio;
     this.position = currentTime;
-    this._progress.set(Number.isFinite(duration) && duration > 0 ? currentTime / duration : 0);
+    // Its length is not known while it loads, also when it loads again in the middle
+    if (Number.isFinite(duration) && duration > 0) this._progress.set(currentTime / duration);
 
     if (Date.now() >= this.sleepAt) {
       this.setSleepTimer(null);

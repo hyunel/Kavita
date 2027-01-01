@@ -173,9 +173,11 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
   }
 
   /**
-   * Columns sit side by side and scroll by a whole screen at a time
+   * Columns sit side by side and scroll by a whole screen at a time. The middle of the target tells which one it is on,
+   * its edge can be rounded to the one before
    */
   private turnTo(target: DOMRect) {
+    const middle = getMiddle(target);
     const box = this.content.getBoundingClientRect();
     const style = getComputedStyle(this.content);
     const gap = parseFloat(style.columnGap);
@@ -183,11 +185,11 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
     if (this.isVertical()) {
       const padding = parseFloat(style.paddingTop);
       const size = box.height - padding - parseFloat(style.paddingBottom) + gap;
-      this.content.scrollTop = Math.floor((this.content.scrollTop + target.top - box.top - padding) / size) * size;
+      this.content.scrollTop = Math.floor((this.content.scrollTop + middle.y - box.top - padding) / size) * size;
     } else {
       const padding = parseFloat(style.paddingLeft);
       const size = box.width - padding - parseFloat(style.paddingRight) + gap;
-      this.content.scrollLeft = Math.floor((this.content.scrollLeft + target.left - box.left - padding) / size) * size;
+      this.content.scrollLeft = Math.floor((this.content.scrollLeft + middle.x - box.left - padding) / size) * size;
     }
   }
 
@@ -200,8 +202,7 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
     if (!target) return false;
 
     const view = this.getView();
-    const x = (target.left + target.right) / 2;
-    const y = (target.top + target.bottom) / 2;
+    const {x, y} = getMiddle(target);
 
     return x >= view.left && x <= view.right && y >= view.top && y <= view.bottom;
   }
@@ -252,6 +253,10 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
 
     return null;
   }
+}
+
+function getMiddle(rect: DOMRect) {
+  return {x: (rect.left + rect.right) / 2, y: (rect.top + rect.bottom) / 2};
 }
 
 function getHead(track: EpubPassage, progress: number) {
