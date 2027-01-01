@@ -42,7 +42,7 @@
         <div #readingHtml #readAlong="appReadAlong" class="book-content {{layoutMode() | columnLayoutClass}} {{writingStyle() | writingStyleClass}}"
              [ngStyle]="{'max-height': columnHeight(), 'max-width': verticalBookContentWidth(), 'width': verticalBookContentWidth(), 'column-width': columnWidth(), 'padding-bottom': bookContentPaddingBottom()}"
              [ngClass]="{'immersive': immersiveMode() && actionBarVisible, 'debug': debugMode()}"
-             [appReadAlong]="isLoading() ? null : pageNum()" [openedAt]="openedAt()" (turnPage)="showTrack($event)"
+             [appReadAlong]="isLoading() ? null : pageNum()" [openedAt]="openedAt()" (turnPage)="showPage($event)"
              [innerHtml]="page()" (click)="$event.ctrlKey || $event.metaKey ? readAlong.jumpTo($event) : toggleMenu($event)" (mousedown)="mouseDown($event)" (wheel)="onWheel($event)"></div>
 
           @if (shouldShowBottomActionBar()) {
@@ -122,7 +122,7 @@
                 <ng-container *transloco="let t; prefix: 'speech-controls'">
                   <button class="btn btn-secondary btn-icon me-1" [class.active]="speechPlayer.isOpen()"
                           #tooltip="ngbTooltip" [ngbTooltip]="speechPlayer.isOpen() ? t('close') : t('open')"
-                          (click)="tooltip.close(); toggleListening(readAlong)">
+                          (click)="tooltip.close(); toggleListening()">
                     <i class="fa-solid fa-headphones" aria-hidden="true"></i>
                     <span class="visually-hidden">{{speechPlayer.isOpen() ? t('close') : t('open')}}</span>
                   </button>

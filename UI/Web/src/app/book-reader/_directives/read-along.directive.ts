@@ -1,4 +1,4 @@
-import {DestroyRef, Directive, effect, ElementRef, inject, input, output, signal, untracked} from '@angular/core';
+import {computed, DestroyRef, Directive, effect, ElementRef, inject, input, output, signal} from '@angular/core';
 import {EpubPassage} from '../../_models/speech/passage';
 import {BookPageLayoutMode} from '../../_models/readers/book-page-layout-mode';
 import {WritingStyle} from '../../_models/preferences/writing-style';
@@ -10,6 +10,14 @@ import {ReadAlong} from './read-along';
  * A place in the book, in the form reading progress is saved
  */
 export type EpubPlace = Pick<Track<EpubPassage>, 'page' | 'xPath'>;
+
+interface EpubHead {
+  page: number;
+  /**
+   * Counted like {@link EpubPassage.start}
+   */
+  position: number;
+}
 
 interface TextRun {
   node: Text;
@@ -37,7 +45,7 @@ const ACTION_BAR = 38;
   selector: '[appReadAlong]',
   exportAs: 'appReadAlong',
 })
-export class ReadAlongDirective extends ReadAlong<EpubPassage> {
+export class ReadAlongDirective extends ReadAlong<EpubPassage, EpubHead> {
 
   private readonly readerSettings = inject(EpubReaderSettingsService);
   private readonly content = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -53,12 +61,19 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
   /**
    * Asks for the page that is being read
    */
-  readonly turnPage = output<Track<EpubPassage>>();
+  readonly turnPage = output<number>();
+
+  protected readonly head = computed(() => {
+    const track = this.track();
+
+    return track && {
+      page: track.page,
+      position: track.start + Math.floor(this.progress() * (track.end - 1 - track.start)),
+    };
+  });
 
   private readonly contentVersion = signal(0);
   private text: TextRun[] | null = null;
-  private shownPage: number | null = null;
-  private requestedPage: number | null = null;
 
   constructor() {
     super();
@@ -80,28 +95,9 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
 
     effect(() => {
       this.contentVersion();
-      const page = this.page();
-      const track = this.track();
-      const progress = this.progress();
-      if (page === null || !this.isOnScreen()) return;
+      this.page();
 
-      if (!track) {
-        this._isFollowing.set(true);
-      } else if (page !== track.page && page !== this.shownPage && page !== this.requestedPage) {
-        // Neither the page it was on, nor the one it asked for, so the user turned it
-        this._isFollowing.set(false);
-      }
-      this.shownPage = page;
-      if (!track || !this.isFollowing()) return;
-
-      untracked(() => {
-        if (page === track.page) {
-          this.reveal(getHead(track, progress));
-        } else {
-          this.requestedPage = track.page;
-          this.turnPage.emit(track);
-        }
-      });
+      this.goAlong();
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -130,14 +126,7 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
   }
 
   protected isStartInView(track: Track<EpubPassage>) {
-    return this.isInView(track.start);
-  }
-
-  protected isHeadInView() {
-    const track = this.track();
-
-    // Which page is on screen tells enough when it is another one
-    return track && this.page() === track.page ? this.isInView(getHead(track, this.progress())) : null;
+    return this.isInView({page: track.page, position: track.start});
   }
 
   private highlight(passage: EpubPassage | null) {
@@ -148,13 +137,21 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
     else CSS.highlights.delete(HIGHLIGHT);
   }
 
-  private reveal(position: number) {
-    const target = this.getRect(position);
+  protected reveal(head: EpubHead) {
+    // One is loading already
+    if (this.page() === null) return;
+
+    if (this.page() !== head.page) {
+      this.turnPage.emit(head.page);
+      return;
+    }
+
+    const target = this.getRect(head.position);
     if (!target) return;
 
     if (this.readerSettings.layoutMode() !== BookPageLayoutMode.Default) {
       this.turnTo(target);
-    } else if (!this.isInView(position)) {
+    } else if (!this.isInView(head)) {
       this.scrollTo(target);
     }
   }
@@ -163,7 +160,6 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
     const scroller = this.content.closest('.reader-container')!;
     const view = this.getView();
 
-    this.isRevealing = true;
     if (this.isVertical()) {
       scroller.scrollBy({left: target.right - view.right, behavior: 'smooth'});
     } else {
@@ -197,8 +193,8 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
     return this.readerSettings.writingStyle() === WritingStyle.Vertical;
   }
 
-  private isInView(position: number) {
-    const target = this.getRect(position);
+  protected isInView({page, position}: EpubHead) {
+    const target = this.page() === page && this.getRect(position);
     if (!target) return false;
 
     const view = this.getView();
@@ -257,10 +253,6 @@ export class ReadAlongDirective extends ReadAlong<EpubPassage> {
 
 function getMiddle(rect: DOMRect) {
   return {x: (rect.left + rect.right) / 2, y: (rect.top + rect.bottom) / 2};
-}
-
-function getHead(track: EpubPassage, progress: number) {
-  return track.start + Math.floor(progress * (track.end - 1 - track.start));
 }
 
 function readText(root: HTMLElement) {

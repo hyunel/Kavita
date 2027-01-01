@@ -1,4 +1,4 @@
-import {computed, DestroyRef, Directive, effect, ElementRef, inject, output, signal, untracked} from '@angular/core';
+import {computed, DestroyRef, Directive, effect, ElementRef, inject, output, signal} from '@angular/core';
 import {PdfLine, PdfPassage} from '../../_models/speech/passage';
 import {ReadAlong} from '../../book-reader/_directives/read-along';
 import {Track} from '../../book-reader/_services/speech-player.service';
@@ -15,7 +15,7 @@ const SMOOTH_SCREENS = 2;
   selector: '[appPdfReadAlong]',
   exportAs: 'appPdfReadAlong',
 })
-export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
+export class PdfReadAlongDirective extends ReadAlong<PdfPassage, PdfLine> {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -24,12 +24,13 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
    */
   readonly turnPage = output<number>();
 
-  private readonly layoutVersion = signal(0);
-  private readonly head = computed(() => {
+  protected readonly head = computed(() => {
     const lines = this.track()?.lines;
 
     return lines?.[Math.min(Math.floor(this.progress() * lines.length), lines.length - 1)] ?? null;
   });
+
+  private readonly layoutVersion = signal(0);
   private marks: {line: PdfLine, element: HTMLElement}[] = [];
 
   constructor() {
@@ -39,7 +40,6 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
     const observer = new MutationObserver(() => {
       this.placeMarks();
       this.layoutVersion.update(version => version + 1);
-      this.onViewChange();
     });
     observer.observe(this.host, {childList: true, subtree: true});
 
@@ -47,12 +47,8 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
 
     effect(() => {
       this.layoutVersion();
-      const head = this.head();
-      if (!head) {
-        this._isFollowing.set(true);
-      } else if (this.isOnScreen() && this.isFollowing()) {
-        untracked(() => this.reveal(head));
-      }
+
+      this.goAlong();
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -80,12 +76,6 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
     return this.getScroller().getBoundingClientRect();
   }
 
-  protected isHeadInView() {
-    const head = this.head();
-
-    return head && this.isInView(head);
-  }
-
   private mark(lines: PdfLine[]) {
     this.marks.forEach(({element}) => element.remove());
     this.marks = lines.map(line => {
@@ -108,10 +98,9 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
     }
   }
 
-  private reveal(line: PdfLine) {
+  protected reveal(line: PdfLine) {
     if (this.isInView(line)) return;
 
-    this.isRevealing = true;
     const target = this.getRect(line);
     if (!target) {
       this.turnPage.emit(line.page);
@@ -126,7 +115,7 @@ export class PdfReadAlongDirective extends ReadAlong<PdfPassage> {
     this.getScroller().scrollBy({top, left, behavior: isFar ? 'instant' : 'smooth'});
   }
 
-  private isInView(line: PdfLine) {
+  protected isInView(line: PdfLine) {
     const target = this.getRect(line);
     if (!target) return false;
 

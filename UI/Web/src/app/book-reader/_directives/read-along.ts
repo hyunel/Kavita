@@ -1,13 +1,9 @@
-import {computed, DestroyRef, Directive, inject, signal} from '@angular/core';
+import {computed, DestroyRef, Directive, inject, Signal, signal, untracked} from '@angular/core';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {filter, fromEvent, merge} from 'rxjs';
+import {fromEvent} from 'rxjs';
 import {Passage} from '../../_models/speech/passage';
 import {SpeechPlayerService, SpeechPlayerView, Track} from '../_services/speech-player.service';
 
-/**
- * How long a flick keeps the page scrolling, in ms
- */
-const FLICK_DURATION = 3000;
 /**
  * How far beside a passage a click still counts, in px. Lines have space between them
  */
@@ -21,7 +17,7 @@ const CLICKABLE = 'a[href], button, input, app-epub-highlight';
  * Goes along with what the {@link SpeechPlayerService} reads, until the user looks at another part of the book
  */
 @Directive()
-export abstract class ReadAlong<T extends Passage> implements SpeechPlayerView {
+export abstract class ReadAlong<T extends Passage, THead> implements SpeechPlayerView {
 
   private readonly player = inject(SpeechPlayerService);
 
@@ -30,36 +26,34 @@ export abstract class ReadAlong<T extends Passage> implements SpeechPlayerView {
    */
   protected readonly track = computed(() => this.player.track() as Track<T> | null);
   protected readonly progress = this.player.progress;
+  /**
+   * The words that are being read
+   */
+  protected abstract readonly head: Signal<THead | null>;
+  private lastHead: THead | null = null;
 
-  protected readonly _isFollowing = signal(true);
+  private readonly _isFollowing = signal(true);
   readonly isFollowing = this._isFollowing.asReadonly();
 
   /**
    * Nothing renders in the background, it catches up when it is back
    */
-  protected readonly isOnScreen = signal(!document.hidden);
+  private readonly isOnScreen = signal(!document.hidden);
   /**
-   * Set while it scrolls by itself
+   * On its way to what is read
    */
-  protected isRevealing = false;
-  private lastInput = -Infinity;
+  isRevealing = false;
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
-    merge(...['wheel', 'touchmove', 'pointerdown', 'keydown'].map(name => fromEvent(document, name, {passive: true})))
-      .pipe(
-        filter(event => (event.target as Element).closest('app-speech-controls, .offcanvas') === null),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe(() => {
-        this.lastInput = performance.now();
-        this.isRevealing = false;
-      });
     // Which element scrolls depends on the layout
     fromEvent(document, 'scroll', {capture: true, passive: true})
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(() => this.onViewChange());
+    fromEvent(window, 'resize')
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe(() => this.keep());
     this.player.moved$
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe(() => this.follow());
@@ -76,7 +70,18 @@ export abstract class ReadAlong<T extends Passage> implements SpeechPlayerView {
    * Back to what is being read
    */
   follow() {
-    this._isFollowing.set(true);
+    this.isRevealing = true;
+    this.goAlong();
+  }
+
+  /**
+   * Stays with what is read when the page is laid out anew, unless the user looks at another part
+   */
+  keep() {
+    const isKept = this.head() !== null && this.isFollowing();
+    if (isKept) this.follow();
+
+    return isKept;
   }
 
   /**
@@ -125,19 +130,31 @@ export abstract class ReadAlong<T extends Passage> implements SpeechPlayerView {
    */
   protected abstract getView(): Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>;
 
-  /**
-   * Whether the words that are being read are in view, null when that does not tell what the user looks at
-   */
-  protected abstract isHeadInView(): boolean | null;
+  protected abstract isInView(head: THead): boolean;
 
-  protected onViewChange() {
-    const isInView = this.isHeadInView();
-    if (isInView) {
-      this.isRevealing = false;
-      this._isFollowing.set(true);
-    } else if (isInView === false && this.isOnScreen() && !this.isRevealing && performance.now() - this.lastInput < FLICK_DURATION) {
-      this._isFollowing.set(false);
-    }
+  protected abstract reveal(head: THead): void;
+
+  /**
+   * Turns the page only when what is read leaves it, so one the user turned stays
+   */
+  protected goAlong() {
+    const head = this.head();
+    if (!this.isOnScreen()) return;
+
+    const wasInView = this.lastHead === null || this.isInView(this.lastHead);
+    this.isRevealing = head !== null && (this.isRevealing || (wasInView && !this.isInView(head)));
+    this.lastHead = head;
+
+    if (head !== null && this.isRevealing) untracked(() => this.reveal(head));
+    this.onViewChange();
+  }
+
+  private onViewChange() {
+    const head = this.head();
+    const isInView = head !== null && this.isInView(head);
+    if (isInView) this.isRevealing = false;
+
+    this._isFollowing.set(head === null || isInView || this.isRevealing);
   }
 }
 

@@ -408,6 +408,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   readonly readingSectionElemRef = viewChild.required<ElementRef<HTMLDivElement>>('readingSection');
   readonly stickyTopElemRef = viewChild.required<ElementRef<HTMLDivElement>>('stickyTop');
   readonly reader = viewChild.required<ElementRef>('reader');
+  private readonly readAlong = viewChild.required(ReadAlongDirective);
 
 
 
@@ -1183,6 +1184,8 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     const layoutMode = this.layoutMode();
     if (layoutMode === BookPageLayoutMode.Default) return;
 
+    if (this.readAlong().keep()) return;
+
     const resumeElement = this.lastSeenScrollPartPath || (this.getFirstVisibleElementXPath() ?? '');
     if (resumeElement) {
 
@@ -1682,6 +1685,11 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
   }
 
   private scrollWithinPage(part?: string | undefined, scrollTop?: number) {
+    if (this.readAlong().isRevealing) {
+      this.scroll(() => this.readAlong().follow());
+      return;
+    }
+
     if (part !== undefined && part !== '') {
       this.scroll(() => this.scrollTo(this.readerService.scopeBookReaderXpath(part)));
       return;
@@ -2238,7 +2246,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
         // When the user switches pages, there may be a pending scroll that moves to the start or end of the page
         // For example, `this.scrollWithinPage(...)` might be triggered when the user presses the prev/next page button
         // So, we don't need to do another page scroll here
-        if (!this.hasDelayedScroll) {
+        if (!this.hasDelayedScroll && !this.readAlong().keep()) {
           this.scrollTo(resumeElement);
         }
       });
@@ -2664,7 +2672,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     this.epubMenuService.openSpeechDrawer(this.chapterId, this.speechPlayer);
   }
 
-  toggleListening(readAlong: ReadAlongDirective) {
+  toggleListening() {
     if (this.speechPlayer.isOpen()) {
       this.speechPlayer.close();
       return;
@@ -2676,7 +2684,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
       title: this.bookTitle(),
       author: this.authorText(),
       saveProgress: track => this.saveTrack(track),
-    }, this.pageNum(), readAlong);
+    }, this.pageNum(), this.readAlong());
   }
 
   private saveTrack({page, xPath}: Track<EpubPassage>) {
@@ -2692,9 +2700,9 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy, Af
     });
   }
 
-  showTrack(track: Track<EpubPassage>) {
-    this.setPageNum(track.page);
-    this.loadPage(track.xPath);
+  showPage(page: number) {
+    this.setPageNum(page);
+    this.loadPage();
   }
 
   /**
